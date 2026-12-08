@@ -4,6 +4,12 @@
 
 面向的场景很简单：刚开始学建模，快捷键记不住，抬头看清单比翻文档快。
 
+## 下载
+
+**最新版一键下载 → [shortcut_cheatsheet.zip](https://github.com/King-Chestnut/blender_xiaochajian/releases/latest/download/shortcut_cheatsheet.zip)**
+
+历史版本在 [Releases](https://github.com/King-Chestnut/blender_xiaochajian/releases) 页。
+
 ## 功能
 
 - **侧栏清单**：`N` 面板 → 「小抄」标签，按当前模式（物体 / 编辑）分组显示，支持搜索
