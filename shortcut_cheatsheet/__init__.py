@@ -15,7 +15,7 @@ import blf
 bl_info = {
     "name": "快捷键小抄 (Shortcut Cheatsheet)",
     "author": "小蓝",
-    "version": (1, 16, 1),
+    "version": (1, 16, 3),
     "blender": (4, 0, 0),
     "location": "3D 视图 > 侧栏 (N) > 小抄",
     "description": "侧栏快捷键清单 + 视口内按模式叠加显示",
@@ -1035,7 +1035,45 @@ def _draw_hint(font_id, region, scale, base, scene, state, prefix):
     _draw_text_block(font_id, region, scale, base, lines)
 
 
+def _is_main_view():
+    """决定哪个 3D 视图画 HUD：面积最大；一样大取最左；再一样取最上。"""
+    try:
+        ctx = bpy.context
+        region = getattr(ctx, "region", None)
+        if region is None or getattr(region, "type", "") != "WINDOW":
+            return True
+        screen = getattr(ctx, "screen", None)
+        if screen is None:
+            return True
+        views = []
+        for area in screen.areas:
+            if area.type != 'VIEW_3D':
+                continue
+            for r in area.regions:
+                if r.type == 'WINDOW':
+                    try:
+                        views.append((r.width * r.height, r.x, r.y, r.width, r.height))
+                    except Exception:
+                        continue
+        if not views:
+            return True
+        best = max(v[0] for v in views)
+        cands = [v for v in views if v[0] >= best * 0.995]
+        # 先最左（x 小），再最上（y 大）
+        cands.sort(key=lambda v: (v[1], -v[2]))
+        win = cands[0]
+        try:
+            cur = (region.width * region.height, region.x, region.y, region.width, region.height)
+        except Exception:
+            return True
+        return abs(cur[0] - win[0]) < 2 and abs(cur[1] - win[1]) < 2 and abs(cur[2] - win[2]) < 2
+    except Exception:
+        return True
+
+
 def _draw_hud():
+    if not _is_main_view():
+        return
     try:
         context = bpy.context
         scene = getattr(context, "scene", None)
